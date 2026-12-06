@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz AI Helper</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">🤖</div>
+      <div class="title-area">
+        <h1>Quiz AI Helper</h1>
+        <p class="subtitle">IA gratuite — Réponses instantanées</p>
+      </div>
+      <button id="settingsBtn" class="icon-btn" title="Paramètres">⚙️</button>
+    </header>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-tab="ask">💬 Demander</button>
+      <button class="tab" data-tab="context">📄 Cours</button>
+      <button class="tab" data-tab="settings">⚙️ Options</button>
+    </div>
+
+    <!-- Tab: Ask AI -->
+    <div class="tab-content active" id="tab-ask">
+      <div class="input-area">
+        <textarea 
+          id="questionInput" 
+          placeholder="Colle ta question ici...&#10;Ex: Which decision-making style focuses on quick, practical decisions?&#10;Ex: What does 'torn' mean?"
+          rows="3"
+        ></textarea>
+        <button id="askBtn" class="btn-primary">
+          <span id="askBtnText">🚀 Demander à l'IA</span>
+          <span id="askBtnLoading" class="hidden">⏳ Réflexion...</span>
+        </button>
+      </div>
+      <div class="answer-area" id="answerArea">
+        <div class="placeholder">
+          <p>🎓 Colle une question de ton quiz et l'IA te donnera la réponse.</p>
+          <p class="hint">L'IA est gratuite, sans limite, et répond en quelques secondes.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Course context -->
+    <div class="tab-content" id="tab-context">
+      <div class="context-info">
+        <p>📌 Colle le contenu de ton cours ici. L'IA l'utilisera comme référence pour répondre aux questions.</p>
+      </div>
+      <textarea 
+        id="courseContext" 
+        class="context-textarea"
+        placeholder="Colle ton cours ici...&#10;L'IA utilisera ce texte pour donner des réponses plus précises basées sur TON cours."
+      ></textarea>
+      <div class="context-actions">
+        <button id="saveContext" class="btn-primary">💾 Sauvegarder</button>
+        <button id="clearContext" class="btn-secondary">🗑️ Effacer</button>
+        <span id="contextStatus" class="status-msg"></span>
+      </div>
+    </div>
+
+    <!-- Tab: Settings -->
+    <div class="tab-content" id="tab-settings" style="overflow-y:auto;max-height:480px;">
+      <!-- Google Gemini Pro -->
+      <div class="settings-group" style="background:#0b1329;border:1px solid #38bdf855;border-radius:10px;margin:10px 16px;padding:14px;">
+        <h3 style="color:#38bdf8;">✨ Clé API Google Gemini (Votre abonnement)</h3>
+        <p style="font-size:11px;color:#94a3b8;margin:6px 0 10px;line-height:1.5;">
+          Réponses ultra-rapides (<b style="color:#38bdf8">0.3s</b>), sans aucune attente entre les questions.
+        </p>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="password" id="geminiKeyInput" placeholder="Collez votre clé Gemini ici..." 
+            style="flex:1;padding:9px 12px;border:1.5px solid #1e293b;border-radius:8px;background:#1e293b;color:#f1f5f9;font-size:13px;font-family:inherit;outline:none;">
+          <button id="toggleGeminiKeyVisibility" type="button" class="btn-panel" style="padding:8px 10px;font-size:13px;cursor:pointer;" title="Afficher/Masquer">👁️</button>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button id="testGeminiKeyBtn" type="button" class="btn-panel" style="font-size:11px;padding:6px 12px;color:#38bdf8;border-color:#38bdf855;cursor:pointer;">⚡ Tester la clé Gemini</button>
+          <span id="geminiKeyStatus" style="font-size:11px;font-weight:500;"></span>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h3>🌐 Langue des réponses</h3>
+        <select id="langSelect">
+          <option value="auto">Auto (même langue que la question)</option>
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div class="settings-group">
+        <h3>📋 Format des réponses</h3>
+        <select id="formatSelect">
+          <option value="concise">Concis (réponse + explication courte)</option>
+          <option value="detailed">Détaillé (réponse + explication longue)</option>
+          <option value="answer_only">Réponse seule (lettre uniquement)</option>
+        </select>
+      </div>
+      <div style="margin:10px 0 14px;padding:10px 12px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:8px;font-size:11px;color:#86efac;line-height:1.5;">
+        ⚡ <b>Cocher automatiquement :</b><br>
+        Sur votre page de quiz, appuyez sur <kbd style="background:#1e293b;padding:2px 6px;border-radius:4px;border:1px solid #334155;color:#f8fafc;font-weight:bold;">Alt + A</kbd> pour que l'IA détecte la question et coche la bonne réponse instantanément !
+      </div>
+
+      <button id="saveSettings" class="btn-primary">💾 Sauvegarder</button>
+      <span id="settingsStatus" class="status-msg"></span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" style="display:flex;gap:6px;align-items:center;">
+      <button id="autoSolveBtn" class="btn-panel" style="background:linear-gradient(135deg, #16a34a, #22c55e);color:#fff;border:none;font-weight:700;flex:1.2;" title="Raccourci: Alt+A">⚡ Cocher sur la page</button>
+      <button id="togglePanel" class="btn-panel" style="flex:1;">📌 Panneau</button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
